@@ -239,11 +239,19 @@ export function AdminAnnouncementsView() {
     void load();
   }, [load]);
 
-  const handlePublish = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const submitAnnouncement = async (status: 'draft' | 'published') => {
+    if (!form.title.trim() || form.body.trim().length < 10) {
+      toast.error('Please enter a title and at least 10 characters of announcement text.');
+      return;
+    }
     try {
-      await api.post('/communications/announcements', form);
-      toast.success(form.status === 'published' ? 'Announcement published and users notified.' : 'Draft saved.');
+      await api.post('/communications/announcements', {
+        title: form.title,
+        body: form.body,
+        audience: form.audience,
+        status,
+      });
+      toast.success(status === 'published' ? 'Announcement published and users notified.' : 'Draft saved.');
       setForm({ title: '', body: '', audience: 'all', status: 'published' });
       await load();
     } catch (err) {
@@ -270,7 +278,13 @@ export function AdminAnnouncementsView() {
         </p>
       </div>
 
-      <form onSubmit={handlePublish} className="bg-white border border-neutral-200 rounded-xl p-6 space-y-4">
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          void submitAnnouncement('published');
+        }}
+        className="bg-white border border-neutral-200 rounded-xl p-6 space-y-4"
+      >
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <input required placeholder="Announcement title" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} className="sm:col-span-2 h-10 px-3 text-sm border border-neutral-200 rounded-lg" />
           <select value={form.audience} onChange={(e) => setForm({ ...form, audience: e.target.value as 'all' | 'donors' | 'seekers' | 'admins' })} className="h-10 px-3 text-sm border border-neutral-200 rounded-lg bg-white">
@@ -282,8 +296,19 @@ export function AdminAnnouncementsView() {
         </div>
         <textarea required rows={3} placeholder="Write the announcement message..." value={form.body} onChange={(e) => setForm({ ...form, body: e.target.value })} className="w-full p-3 text-sm border border-neutral-200 rounded-lg" />
         <div className="flex justify-end gap-2">
-          <button type="submit" onClick={() => setForm({ ...form, status: 'draft' })} className="px-4 py-2 text-sm border border-neutral-200 rounded-lg">Save draft</button>
-          <button type="submit" onClick={() => setForm({ ...form, status: 'published' })} className="px-4 py-2 text-sm font-semibold text-white bg-[#9B1C1C] rounded-lg">Publish &amp; notify</button>
+          <button
+            type="button"
+            onClick={() => void submitAnnouncement('draft')}
+            className="px-4 py-2 text-sm border border-neutral-200 rounded-lg hover:bg-neutral-50"
+          >
+            Save draft
+          </button>
+          <button
+            type="submit"
+            className="px-4 py-2 text-sm font-semibold text-white bg-[#9B1C1C] hover:bg-[#7F1D1D] rounded-lg"
+          >
+            Publish &amp; notify
+          </button>
         </div>
       </form>
 

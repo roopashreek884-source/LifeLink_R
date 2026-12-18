@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { asc, desc, eq, sql } from 'drizzle-orm';
+import { asc, desc, eq, inArray, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { db } from '../../db/index.ts';
 import {
@@ -16,6 +16,7 @@ import {
   donorProfiles,
   donorResponses,
   inventoryTransactions,
+  notifications,
   roles,
   seekerProfiles,
   users,
@@ -792,6 +793,12 @@ router.post('/sample-data/load', async (req: AuthRequest, res) => {
 router.delete('/sample-data', async (req: AuthRequest, res) => {
   try {
     await db.transaction(async (tx) => {
+      const sampleUsers = await tx
+        .select({ id: users.id })
+        .from(users)
+        .where(eq(users.isSampleData, true));
+      const sampleUserIds = sampleUsers.map((u) => u.id);
+
       await tx.delete(donations).where(eq(donations.isSampleData, true));
       await tx.delete(bloodRequests).where(eq(bloodRequests.isSampleData, true));
       await tx.delete(donationCamps).where(eq(donationCamps.isSampleData, true));
@@ -799,7 +806,20 @@ router.delete('/sample-data', async (req: AuthRequest, res) => {
       await tx.delete(announcements).where(eq(announcements.isSampleData, true));
       await tx.delete(seekerProfiles).where(eq(seekerProfiles.isSampleData, true));
       await tx.delete(donorProfiles).where(eq(donorProfiles.isSampleData, true));
-      await tx.delete(users).where(eq(users.isSampleData, true));
+
+      if (sampleUserIds.length > 0) {
+        await tx
+          .delete(bloodRequestStatusHistory)
+          .where(inArray(bloodRequestStatusHistory.changedByUserId, sampleUserIds));
+        await tx
+          .delete(notifications)
+          .where(inArray(notifications.userId, sampleUserIds));
+        await tx
+          .update(auditLogs)
+          .set({ actorUserId: null })
+          .where(inArray(auditLogs.actorUserId, sampleUserIds));
+        await tx.delete(users).where(inArray(users.id, sampleUserIds));
+      }
     });
 
     await logAudit({

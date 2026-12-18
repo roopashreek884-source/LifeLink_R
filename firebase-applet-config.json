@@ -3,6 +3,7 @@
   "appId": "1:1012396749199:web:7e6648fca0a664406b9bfa",
   "apiKey": "AIzaSyD-Y5jxT0karVdBPRB5yxx1601xlpCgsTs",
   "authDomain": "united-catfish-pm2sj.firebaseapp.com",
+  "firestoreDatabaseId": "ai-studio-lifelink-a699a558-7153-45bc-b5fc-497812a4ad74",
   "storageBucket": "united-catfish-pm2sj.firebasestorage.app",
   "messagingSenderId": "1012396749199",
   "measurementId": "",

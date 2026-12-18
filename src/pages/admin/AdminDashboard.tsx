@@ -283,7 +283,7 @@ function AdminDonationsView() {
         </p>
       </div>
 
-      <form onSubmit={recordDonation} className="bg-white border border-neutral-200 rounded-xl p-6 grid grid-cols-1 sm:grid-cols-5 gap-3 items-end">
+      <form onSubmit={recordDonation} className="bg-white border border-neutral-200 rounded-xl p-6 grid grid-cols-1 sm:grid-cols-6 gap-3 items-end">
         <div className="sm:col-span-2">
           <label className="block text-xs font-medium text-[#5B6470] mb-1">Donor</label>
           <select required value={form.donorProfileId} onChange={(e) => setForm({ ...form, donorProfileId: e.target.value })} className="w-full h-10 px-3 text-sm border border-neutral-200 rounded-lg bg-white">
@@ -294,6 +294,18 @@ function AdminDonationsView() {
           </select>
         </div>
         <div>
+          <label className="block text-xs font-medium text-[#5B6470] mb-1">Units</label>
+          <input
+            type="number"
+            min={1}
+            max={4}
+            required
+            value={form.unitsDonated}
+            onChange={(e) => setForm({ ...form, unitsDonated: Number(e.target.value) })}
+            className="w-full h-10 px-3 text-sm border border-neutral-200 rounded-lg tabular-nums"
+          />
+        </div>
+        <div>
           <label className="block text-xs font-medium text-[#5B6470] mb-1">Date</label>
           <input type="date" required value={form.donationDate} onChange={(e) => setForm({ ...form, donationDate: e.target.value })} className="w-full h-10 px-3 text-sm border border-neutral-200 rounded-lg" />
         </div>
@@ -301,7 +313,7 @@ function AdminDonationsView() {
           <label className="block text-xs font-medium text-[#5B6470] mb-1">Location</label>
           <input required placeholder="Blood Bank / Camp" value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} className="w-full h-10 px-3 text-sm border border-neutral-200 rounded-lg" />
         </div>
-        <button type="submit" className="h-10 px-4 text-sm font-semibold text-white bg-[#9B1C1C] rounded-lg whitespace-nowrap">
+        <button type="submit" className="h-10 px-4 text-sm font-semibold text-white bg-[#9B1C1C] hover:bg-[#7F1D1D] rounded-lg whitespace-nowrap">
           Log donation
         </button>
       </form>
