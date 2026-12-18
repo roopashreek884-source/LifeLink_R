@@ -1,0 +1,6 @@
+{
+  "name": "LifeLink",
+  "description": "Every Drop Counts. Every Donor Matters. A full-stack blood donation and donor management platform connecting donors, blood seekers, and administrators.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
